@@ -25,28 +25,41 @@ const rarity = computed(() => def.value?.Rarity ?? null);
 
 const imageRingClass = computed(() => {
   switch (rarity.value) {
-    case "common":    return "ring-common/25";
-    case "rare":      return "ring-rare/25";
-    case "epic":      return "ring-epic/25";
-    case "legendary": return "ring-legendary/25";
-    default:          return "ring-white/10";
+    case "common":
+      return "ring-common/25";
+    case "rare":
+      return "ring-rare/25";
+    case "epic":
+      return "ring-epic/25";
+    case "legendary":
+      return "ring-legendary/25";
+    default:
+      return "ring-white/10";
   }
 });
 
 const iconClass = computed(() => {
   switch (rarity.value) {
-    case "common":    return "text-common";
-    case "rare":      return "text-rare";
-    case "epic":      return "text-epic";
-    case "legendary": return "text-legendary";
-    default:          return "text-transparent";
+    case "common":
+      return "text-common";
+    case "rare":
+      return "text-rare";
+    case "epic":
+      return "text-epic";
+    case "legendary":
+      return "text-legendary";
+    default:
+      return "text-transparent";
   }
 });
 
 const itemForTooltip = computed(() => ({
   key: props.item.Item,
   Required: Object.fromEntries(
-    Object.entries(props.item.Required || {}).map(([k, v]) => [k, { Target: v }])
+    Object.entries(props.item.Required || {}).map(([k, v]) => [
+      k,
+      { Target: v },
+    ]),
   ),
 }));
 
@@ -100,14 +113,20 @@ function resetMarquee(el) {
 }
 
 const onMouseEnter = () => {
-  if (resetTimeout !== null) { clearTimeout(resetTimeout); resetTimeout = null; }
+  if (resetTimeout !== null) {
+    clearTimeout(resetTimeout);
+    resetTimeout = null;
+  }
   isHovering.value = true;
   animateMarquee(textRef.value);
 };
 
 const onMouseLeave = () => {
   resetMarquee(textRef.value);
-  resetTimeout = setTimeout(() => { isHovering.value = false; resetTimeout = null; }, 300);
+  resetTimeout = setTimeout(() => {
+    isHovering.value = false;
+    resetTimeout = null;
+  }, 300);
 };
 
 // Tooltip na imagem
@@ -135,7 +154,10 @@ const onImageEnter = () => {
       <!-- Imagem + badge de qtd -->
       <div
         ref="imageRef"
-        :class="['relative size-10 min-w-10 rounded-lg bg-white/5 ring-1 flex items-center justify-center shrink-0 overflow-hidden cursor-pointer', imageRingClass]"
+        :class="[
+          'relative size-10 min-w-10 rounded-lg bg-white/5 ring-1 flex items-center justify-center shrink-0 overflow-hidden cursor-pointer',
+          imageRingClass,
+        ]"
         @mouseenter="onImageEnter"
         @mouseleave="tooltipShow = false"
       >
@@ -145,8 +167,15 @@ const onImageEnter = () => {
           class="size-full object-contain p-1.5"
           @error="(e) => (e.target.style.display = 'none')"
         />
-        <Corner :class="['absolute bottom-0 right-0 z-0 size-3 opacity-40', iconClass]" />
-        <span class="absolute bottom-0 right-0 z-10 text-[0.5rem] font-bold leading-none bg-black/60 text-white/90 rounded-tl px-1 py-0.5">
+        <Corner
+          :class="[
+            'absolute bottom-0 right-0 z-0 size-3 opacity-40',
+            iconClass,
+          ]"
+        />
+        <span
+          class="absolute bottom-0 right-0 z-10 text-[0.5rem] font-bold leading-none bg-black/60 text-white/90 rounded-tl px-1 py-0.5"
+        >
           {{ item.Amount }}x
         </span>
       </div>
@@ -155,8 +184,12 @@ const onImageEnter = () => {
       <div class="flex-1 min-w-0 overflow-hidden">
         <p
           ref="textRef"
-          :class="['text-sm font-bold text-white', isHovering ? 'whitespace-nowrap' : 'truncate']"
-        >{{ name }}</p>
+          :class="[
+            'text-sm font-bold text-white',
+            isHovering ? 'whitespace-nowrap' : 'truncate',
+          ]"
+          >{{ name }}</p
+        >
 
         <template v-if="status === 'active'">
           <div class="flex items-center gap-2 mt-1">
@@ -166,7 +199,9 @@ const onImageEnter = () => {
                 :style="{ width: `${progress * 100}%` }"
               />
             </div>
-            <span class="text-xs text-main font-bold tabular-nums shrink-0">{{ timeLeft }}</span>
+            <span class="text-xs text-main font-bold tabular-nums shrink-0">{{
+              timeLeft
+            }}</span>
           </div>
         </template>
         <template v-else-if="status === 'completed'">
@@ -195,5 +230,10 @@ const onImageEnter = () => {
     </div>
   </div>
 
-  <CraftTooltip :item="itemForTooltip" :show="tooltipShow" :x="tooltipX" :y="tooltipY" />
+  <CraftTooltip
+    :item="itemForTooltip"
+    :show="tooltipShow"
+    :x="tooltipX"
+    :y="tooltipY"
+  />
 </template>

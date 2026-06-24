@@ -18,7 +18,8 @@ export function useFavorites() {
   const toggle = (key) => {
     if (favorites.has(key)) favorites.delete(key);
     else favorites.add(key);
-    if (storageKey) localStorage.setItem(storageKey, JSON.stringify([...favorites]));
+    if (storageKey)
+      localStorage.setItem(storageKey, JSON.stringify([...favorites]));
   };
 
   const isFavorite = (key) => favorites.has(key);

@@ -28,21 +28,31 @@ const rarity = computed(() => def.value?.Rarity ?? null);
 
 const imageRingClass = computed(() => {
   switch (rarity.value) {
-    case "common":    return "ring-common/25 bg-common/10";
-    case "rare":      return "ring-rare/25 bg-rare/10";
-    case "epic":      return "ring-epic/25 bg-epic/10";
-    case "legendary": return "ring-legendary/25 bg-legendary/10";
-    default:          return "ring-white/10";
+    case "common":
+      return "ring-common/25 bg-common/10";
+    case "rare":
+      return "ring-rare/25 bg-rare/10";
+    case "epic":
+      return "ring-epic/25 bg-epic/10";
+    case "legendary":
+      return "ring-legendary/25 bg-legendary/10";
+    default:
+      return "ring-white/10";
   }
 });
 
 const iconClass = computed(() => {
   switch (rarity.value) {
-    case "common":    return "text-common";
-    case "rare":      return "text-rare";
-    case "epic":      return "text-epic";
-    case "legendary": return "text-legendary";
-    default:          return "text-transparent";
+    case "common":
+      return "text-common";
+    case "rare":
+      return "text-rare";
+    case "epic":
+      return "text-epic";
+    case "legendary":
+      return "text-legendary";
+    default:
+      return "text-transparent";
   }
 });
 
@@ -64,55 +74,84 @@ const required = computed(() =>
     rarity: getItemDef(key)?.Rarity ?? null,
     have: val.Current ?? 0,
     need: val.Target ?? 1,
-  }))
+  })),
 );
 
 const ingRingClass = (rarity) => {
   switch (rarity) {
-    case "common":    return "ring-common/25";
-    case "rare":      return "ring-rare/25";
-    case "epic":      return "ring-epic/25";
-    case "legendary": return "ring-legendary/25";
-    default:          return "ring-white/10";
+    case "common":
+      return "ring-common/25";
+    case "rare":
+      return "ring-rare/25";
+    case "epic":
+      return "ring-epic/25";
+    case "legendary":
+      return "ring-legendary/25";
+    default:
+      return "ring-white/10";
   }
 };
 
 const ingIconClass = (rarity) => {
   switch (rarity) {
-    case "common":    return "text-common";
-    case "rare":      return "text-rare";
-    case "epic":      return "text-epic";
-    case "legendary": return "text-legendary";
-    default:          return "text-transparent";
+    case "common":
+      return "text-common";
+    case "rare":
+      return "text-rare";
+    case "epic":
+      return "text-epic";
+    case "legendary":
+      return "text-legendary";
+    default:
+      return "text-transparent";
   }
 };
 
 const totalDuration = computed(() =>
-  formatDuration((props.item?.Duration || 0) * quantity.value)
+  formatDuration((props.item?.Duration || 0) * quantity.value),
 );
 
 const settings = useSettingsStore();
 
-const queueFull = computed(() =>
-  settings.slots > 0 && settings.queue.length >= settings.slots
+const queueFull = computed(
+  () => settings.slots > 0 && settings.queue.length >= settings.slots,
 );
 
 const canProduce = computed(() => !loading.value);
 
-const decrement = () => { if (quantity.value > 1) quantity.value--; };
-const increment = () => { quantity.value++; };
+const decrement = () => {
+  if (quantity.value > 1) quantity.value--;
+};
+const increment = () => {
+  quantity.value++;
+};
 
 const produce = () => {
   if (loading.value) return;
   if (queueFull.value) {
-    notify({ type: "vermelho", title: "Atenção", text: "A fila de produção está cheia." });
+    notify({
+      type: "vermelho",
+      title: "Atenção",
+      text: "A fila de produção está cheia.",
+    });
     return;
   }
-  const missing = required.value.filter((r) => r.have < r.need * quantity.value);
+  const missing = required.value.filter(
+    (r) => r.have < r.need * quantity.value,
+  );
   if (missing.length) {
-    const parts = missing.map((r) => `<b>${r.need * quantity.value - r.have}x ${r.name}</b>`);
-    const listed = parts.length > 1 ? parts.slice(0, -1).join(", ") + " e " + parts.at(-1) : parts[0];
-    notify({ type: "amarelo", title: "Aviso", text: `Você precisa de ${listed}.` });
+    const parts = missing.map(
+      (r) => `<b>${r.need * quantity.value - r.have}x ${r.name}</b>`,
+    );
+    const listed =
+      parts.length > 1
+        ? parts.slice(0, -1).join(", ") + " e " + parts.at(-1)
+        : parts[0];
+    notify({
+      type: "amarelo",
+      title: "Aviso",
+      text: `Você precisa de ${listed}.`,
+    });
     return;
   }
   loading.value = true;
@@ -124,7 +163,9 @@ const produce = () => {
       }
     })
     .catch(() => {})
-    .finally(() => { loading.value = false; });
+    .finally(() => {
+      loading.value = false;
+    });
 };
 </script>
 
@@ -142,16 +183,28 @@ const produce = () => {
   >
     <!-- Item preview -->
     <div class="flex items-start gap-3 mb-6">
-      <div :class="['relative size-28 min-w-28 rounded-xl bg-white/5 ring-1 flex items-center justify-center overflow-hidden transition', imageRingClass]">
+      <div
+        :class="[
+          'relative size-28 min-w-28 rounded-xl bg-white/5 ring-1 flex items-center justify-center overflow-hidden transition',
+          imageRingClass,
+        ]"
+      >
         <img
           v-if="getItemImage(item?.key)"
           :src="getItemImage(item?.key)"
           class="size-full object-contain p-5"
           @error="(e) => (e.target.style.display = 'none')"
         />
-        <Corner :class="['absolute bottom-0 right-0 z-0 size-6 opacity-60', iconClass]" />
+        <Corner
+          :class="[
+            'absolute bottom-0 right-0 z-0 size-6 opacity-60',
+            iconClass,
+          ]"
+        />
       </div>
-      <div class="h-28 flex flex-col justify-start min-w-0 flex-1 overflow-hidden">
+      <div
+        class="h-28 flex flex-col justify-start min-w-0 flex-1 overflow-hidden"
+      >
         <p class="font-bold text-lg">{{ getItemName(item?.key) }}</p>
         <p
           v-if="def?.Description"
@@ -174,8 +227,17 @@ const produce = () => {
         inputmode="numeric"
         v-maska="'#########'"
         :value="quantity"
-        @maska="(e) => { const v = parseInt(e.detail.unmasked); quantity = v >= 1 ? v : 1; }"
-        @blur="() => { if (!quantity || quantity < 1) quantity = 1; }"
+        @maska="
+          (e) => {
+            const v = parseInt(e.detail.unmasked);
+            quantity = v >= 1 ? v : 1;
+          }
+        "
+        @blur="
+          () => {
+            if (!quantity || quantity < 1) quantity = 1;
+          }
+        "
         class="flex-1 w-0 text-center font-bold text-lg bg-transparent outline-none"
       />
       <button
@@ -187,14 +249,23 @@ const produce = () => {
     </div>
 
     <!-- Total duration -->
-    <div class="flex items-center justify-center gap-1.5 -mt-3 mb-5 text-xs text-white/40">
+    <div
+      class="flex items-center justify-center gap-1.5 -mt-3 mb-5 text-xs text-white/40"
+    >
       <Clock class="size-3.5 text-main" />
-      <span>Tempo total: <span class="text-white/70 font-medium tabular-nums">{{ totalDuration }}</span></span>
+      <span
+        >Tempo total:
+        <span class="text-white/70 font-medium tabular-nums">{{
+          totalDuration
+        }}</span></span
+      >
     </div>
 
     <!-- Materials -->
     <div>
-      <p class="text-sm font-semibold text-white/50 mb-2">Materiais necessários:</p>
+      <p class="text-sm font-semibold text-white/50 mb-2"
+        >Materiais necessários:</p
+      >
       <div class="grid grid-cols-3 gap-2">
         <div
           v-for="r in required"
@@ -206,14 +277,24 @@ const produce = () => {
               : 'bg-red-500/10 ring-red-500/20',
           ]"
         >
-          <div :class="['relative size-8 min-w-8 rounded-md bg-white/5 ring-1 flex items-center justify-center overflow-hidden', ingRingClass(r.rarity)]">
+          <div
+            :class="[
+              'relative size-8 min-w-8 rounded-md bg-white/5 ring-1 flex items-center justify-center overflow-hidden',
+              ingRingClass(r.rarity),
+            ]"
+          >
             <img
               v-if="r.image"
               :src="r.image"
               class="size-full object-contain p-1.5"
               @error="(e) => (e.target.style.display = 'none')"
             />
-            <Corner :class="['absolute bottom-0 right-0 z-0 size-2.5 opacity-60', ingIconClass(r.rarity)]" />
+            <Corner
+              :class="[
+                'absolute bottom-0 right-0 z-0 size-2.5 opacity-60',
+                ingIconClass(r.rarity),
+              ]"
+            />
           </div>
           <div class="min-w-0 flex-1">
             <p class="font-semibold text-xs truncate">{{ r.name }}</p>

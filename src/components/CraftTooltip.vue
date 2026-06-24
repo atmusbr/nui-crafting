@@ -27,12 +27,16 @@ const ingredients = computed(() =>
     key,
     def: getItemDef(key),
     target: val.Target ?? 1,
-  }))
+  })),
 );
 
 const style = computed(() => {
   if (!tooltipRef.value)
-    return { left: `${props.x}px`, top: `${props.y}px`, transform: "translate(0, 0)" };
+    return {
+      left: `${props.x}px`,
+      top: `${props.y}px`,
+      transform: "translate(0, 0)",
+    };
   const rect = tooltipRef.value.getBoundingClientRect();
   const vw = window.innerWidth;
   const vh = window.innerHeight;
@@ -74,7 +78,10 @@ onUnmounted(() => {
         <!-- Ingredientes -->
         <template v-if="ingredients.length > 0">
           <div class="grid gap-2">
-            <template v-for="ing in ingredients" :key="`crafting-${item.key}-${ing.key}`">
+            <template
+              v-for="ing in ingredients"
+              :key="`crafting-${item.key}-${ing.key}`"
+            >
               <div
                 v-if="ing.def"
                 :class="[
@@ -89,7 +96,11 @@ onUnmounted(() => {
               >
                 <div
                   class="relative size-7 bg-center bg-contain bg-no-repeat"
-                  :style="ing.def.Index != null ? { backgroundImage: `url(${itemImage(ing.def.Index)})` } : {}"
+                  :style="
+                    ing.def.Index != null
+                      ? { backgroundImage: `url(${itemImage(ing.def.Index)})` }
+                      : {}
+                  "
                 />
                 <p
                   :class="[
@@ -102,7 +113,8 @@ onUnmounted(() => {
                     },
                   ]"
                 >
-                  {{ new Intl.NumberFormat("pt-BR").format(ing.target) }}x {{ ing.def.Name }}
+                  {{ new Intl.NumberFormat("pt-BR").format(ing.target) }}x
+                  {{ ing.def.Name }}
                 </p>
                 <Corner
                   v-if="ing.def.Rarity && rarityNames[ing.def.Rarity]"
@@ -132,7 +144,8 @@ onUnmounted(() => {
                   minimumFractionDigits: 0,
                   maximumFractionDigits: 3,
                 }).format(def.Weight ?? 0)
-              }} Kg
+              }}
+              Kg
             </span>
           </div>
           <div
@@ -140,7 +153,10 @@ onUnmounted(() => {
             class="flex items-center justify-between gap-2"
           >
             <span class="text-white/50">Economia:</span>
-            <span>{{ theme.currency }}{{ new Intl.NumberFormat("pt-BR").format(def.Economy) }}</span>
+            <span
+              >{{ theme.currency
+              }}{{ new Intl.NumberFormat("pt-BR").format(def.Economy) }}</span
+            >
           </div>
           <div
             v-if="def.Rarity && rarityNames[def.Rarity]"
@@ -154,7 +170,8 @@ onUnmounted(() => {
                 'text-epic': def.Rarity === 'epic',
                 'text-legendary': def.Rarity === 'legendary',
               }"
-            >{{ rarityNames[def.Rarity] }}</span>
+              >{{ rarityNames[def.Rarity] }}</span
+            >
           </div>
         </div>
       </div>

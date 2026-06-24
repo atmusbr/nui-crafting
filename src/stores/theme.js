@@ -9,7 +9,8 @@ export const theme = ref({
 
 const getBase = (key) => String(key || "").split("-")[0];
 
-export const getItemDef = (key) => (theme.value.items || {})[getBase(key)] || null;
+export const getItemDef = (key) =>
+  (theme.value.items || {})[getBase(key)] || null;
 
 export const getItemName = (key) => getItemDef(key)?.Name || formatKey(key);
 

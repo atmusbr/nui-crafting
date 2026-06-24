@@ -10,5 +10,5 @@ export const useSettingsStore = defineStore("settings", () => ({
   name: ref(""),
   slots: ref(0),
   refundPercentage: ref(50),
-  now: ref(Math.floor(Date.now() / 1000))
+  now: ref(Math.floor(Date.now() / 1000)),
 }));
