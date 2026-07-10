@@ -5,9 +5,9 @@
 import isBrowser from "@utils/isBrowser";
 
 if (import.meta.env.DEV && isBrowser()) {
-  const THEME_URL = "https://atmusbr.github.io/theme.json";
-  const BACKGROUND_URL = "https://atmusbr.github.io/background-blur.jpg";
-  const FAVICON_URL = "https://atmusbr.github.io/favicon.png";
+  const THEME_URL = "https://cdn.atmus.dev.br/theme.json";
+  const BACKGROUND_URL = "https://cdn.atmus.dev.br/background-blur.jpg";
+  const FAVICON_URL = "https://cdn.atmus.dev.br/favicon.png";
   const CRAFT_SECS = 30; // duração de cada item na fila (mock)
 
   // ── Estado interno ────────────────────────────────────────────────────────
