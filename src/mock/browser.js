@@ -45,31 +45,6 @@ if (import.meta.env.DEV && isBrowser()) {
     77: "Pedro Oliveira",
   };
 
-  // Catálogo fictício de itens (ItemCatalog) — usado pelo autocomplete de
-  // item produzido/insumos nas Receitas.
-  const itemCatalog = [
-    { Item: "iron_ingot", Name: "Barra de Ferro" },
-    { Item: "steel_plate", Name: "Chapa de Aço" },
-    { Item: "copper_wire", Name: "Fio de Cobre" },
-    { Item: "engine_part", Name: "Peça de Motor" },
-    { Item: "rubber", Name: "Borracha" },
-    { Item: "glass", Name: "Vidro Temperado" },
-    { Item: "plastic", Name: "Plástico" },
-    { Item: "screws", Name: "Parafusos" },
-    { Item: "bandage", Name: "Bandagem" },
-    { Item: "repair_kit", Name: "Kit de Reparo" },
-    { Item: "burger_patty", Name: "Hambúrguer" },
-    { Item: "bun", Name: "Pão" },
-    { Item: "lettuce", Name: "Alface" },
-    { Item: "police_badge", Name: "Distintivo Policial" },
-    { Item: "handcuffs", Name: "Algemas" },
-    { Item: "weed", Name: "Erva" },
-    { Item: "fertilizer", Name: "Fertilizante" },
-    { Item: "meth", Name: "Metanfetamina" },
-    { Item: "gold_bar", Name: "Barra de Ouro" },
-    { Item: "diamond", Name: "Diamante Lapidado" },
-  ];
-
   // 6 Modos: cobre com/sem Title, com/sem Groups, com/sem Passports e
   // 0/poucas/várias receitas. "portable_workbench" fica de propósito sem
   // nenhuma Estação (simula bancada colocável pelo jogador).
@@ -433,8 +408,6 @@ if (import.meta.env.DEV && isBrowser()) {
       setTimeout(() => send("AdminOpen", adminPayload(form)), 80);
       return true;
     },
-
-    ItemCatalog: () => clone(itemCatalog),
 
     SaveSettings: (body) => {
       const slots = Number(body.Slots);

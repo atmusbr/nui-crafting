@@ -1,6 +1,7 @@
 <script setup>
 /**
- * Seletor de item com busca, sobre o catálogo do vRP (ItemCatalog). Usado
+ * Seletor de item com busca, sobre o catálogo do vRP (@stores/theme
+ * itemCatalog, derivado de Theme.items). Usado
  * pelo item produzido e pelos insumos das Receitas no RecipeDialog. Usa o
  * Dropdown.vue que crafting/web-src já tem (Teleport + `dialogIgnore`, então
  * funciona corretamente aninhado dentro do Dialog.vue).

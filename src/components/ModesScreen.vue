@@ -6,7 +6,7 @@
  * crafting/web-src. Receitas ficam num array local do form, só persistidas
  * no SaveMode final (RecipeDialog só edita o rascunho, nunca chama fetchNui).
  */
-import { computed, onMounted, reactive, ref, watch } from "vue";
+import { computed, reactive, ref, watch } from "vue";
 import Empty from "@components/Empty.vue";
 import Input from "@components/Input.vue";
 import SearchInput from "@components/SearchInput.vue";
@@ -26,7 +26,7 @@ import SettingsIcon from "@icons/Settings.vue";
 import fetchNui from "@utils/fetchNui";
 import { formatDuration } from "@utils/format";
 import { notify } from "@stores/notifications";
-import { theme, getItemImage, getItemDef } from "@stores/theme";
+import { theme, getItemImage, getItemDef, getItemName, itemCatalog } from "@stores/theme";
 import { useSettingsStore } from "@stores/settings";
 import {
   admin,
@@ -35,7 +35,6 @@ import {
   pushDialog,
   popDialog,
 } from "@stores/admin";
-import { useItemCatalog, itemName } from "@composables/useItemCatalog";
 
 const TABS = [
   { key: "stations", label: "Estações", icon: MapPin },
@@ -43,10 +42,6 @@ const TABS = [
 ];
 
 const settings = useSettingsStore();
-const { catalog, ensureCatalog } = useItemCatalog();
-onMounted(() => {
-  ensureCatalog();
-});
 
 const newForm = () => ({
   Id: null,
@@ -115,7 +110,7 @@ const filteredRecipes = computed(() => {
   const q = recipeSearch.value.toLowerCase().trim();
   return form.Recipes
     .map((recipe, index) => ({ recipe, index }))
-    .filter(({ recipe }) => !q || itemName(catalog.value, recipe.Item).toLowerCase().includes(q));
+    .filter(({ recipe }) => !q || getItemName(recipe.Item).toLowerCase().includes(q));
 });
 
 const tabs = computed(() => [
@@ -550,7 +545,7 @@ watch(
                   </span>
                   <div class="min-w-0 flex-1">
                     <p class="text-sm font-semibold truncate">
-                      {{ itemName(catalog, recipe.Item) }} × {{ recipe.Amount }}
+                      {{ getItemName(recipe.Item) }} × {{ recipe.Amount }}
                     </p>
                     <p class="text-xs text-white/40 flex items-center gap-1.5">
                       <Clock class="size-3 min-w-3" />
@@ -779,7 +774,7 @@ watch(
     <RecipeDialog
       :show="showRecipeDialog"
       :recipe="editingRecipe"
-      :catalog="catalog"
+      :catalog="itemCatalog"
       @close="closeRecipeDialog"
       @save="saveRecipe"
     />

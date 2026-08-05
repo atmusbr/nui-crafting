@@ -1,4 +1,4 @@
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import itemImage from "@utils/itemImage";
 import { formatKey } from "@utils/format";
 
@@ -18,3 +18,15 @@ export const getItemImage = (key) => {
   const def = getItemDef(key);
   return def?.Index != null ? itemImage(def.Index) : null;
 };
+
+/**
+ * Catálogo `[{Item, Name}]` pro ItemSelect — derivado direto de theme.value.items
+ * (já vem de graça no callback Theme, sem precisar de um callback dedicado no
+ * server só pra listar itens).
+ */
+export const itemCatalog = computed(() =>
+  Object.entries(theme.value.items || {}).map(([Item, Data]) => ({
+    Item,
+    Name: Data?.Name || Item,
+  })),
+);
