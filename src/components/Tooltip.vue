@@ -1,10 +1,19 @@
 <script setup>
+/**
+ * Tooltip global — mesmo padrão de pause/inventory (Tooltip.vue): singleton
+ * montado uma vez na raiz do app (ver App.vue), lendo de useSettingsStore().
+ * tooltip em vez de props por instância. Mantém a seção de insumos (própria
+ * do crafting — nem pause nem inventory têm receitas) igual ao antigo
+ * CraftTooltip.vue, só migrada de props pra store.
+ */
 import { computed, ref, onMounted, onUnmounted } from "vue";
+import { useSettingsStore } from "@stores/settings";
+import { getItemDef, theme } from "@stores/theme";
 import itemImage from "@utils/itemImage";
-import { getItemDef } from "@stores/theme";
-import { theme } from "@stores/theme";
 import Corner from "@icons/Corner.vue";
 
+const store = useSettingsStore();
+const tooltipRef = ref(null);
 const rarityNames = {
   common: "Comum",
   rare: "Raro",
@@ -12,36 +21,28 @@ const rarityNames = {
   legendary: "Lendário",
 };
 
-const props = defineProps({
-  item: { type: Object, required: true },
-  show: { type: Boolean, default: false },
-  x: { type: Number, default: 0 },
-  y: { type: Number, default: 0 },
-});
-
-const tooltipRef = ref(null);
-const def = computed(() => getItemDef(props.item.key));
-
-const ingredients = computed(() =>
-  Object.entries(props.item.Required || {}).map(([key, val]) => ({
+const ingredients = computed(() => {
+  const item = store.tooltip.item;
+  if (!item?.Required) return [];
+  return Object.entries(item.Required).map(([key, val]) => ({
     key,
     def: getItemDef(key),
     target: val.Target ?? 1,
-  })),
-);
+  }));
+});
 
 const style = computed(() => {
   if (!tooltipRef.value)
     return {
-      left: `${props.x}px`,
-      top: `${props.y}px`,
+      left: `${store.tooltip.position.x}px`,
+      top: `${store.tooltip.position.y}px`,
       transform: "translate(0, 0)",
     };
   const rect = tooltipRef.value.getBoundingClientRect();
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  let left = props.x + 12;
-  let top = props.y + 12;
+  let left = store.tooltip.position.x + 12;
+  let top = store.tooltip.position.y + 12;
   if (left + rect.width > vw) left = vw - rect.width - 10;
   if (left < 0) left = 10;
   if (top + rect.height > vh) top = vh - rect.height - 10;
@@ -53,34 +54,38 @@ onMounted(() => {
   if (tooltipRef.value) document.body.appendChild(tooltipRef.value);
 });
 onUnmounted(() => {
-  if (tooltipRef.value && tooltipRef.value.parentNode)
+  if (tooltipRef.value?.parentNode)
     tooltipRef.value.parentNode.removeChild(tooltipRef.value);
 });
 </script>
 
 <template>
-  <Teleport to="body">
-    <Transition name="fade">
-      <div
-        v-if="show && def"
-        ref="tooltipRef"
-        class="fixed z-[9999] bg-from/90 py-4 px-5 rounded-md pointer-events-none w-80 text-sm"
-        :style="style"
-      >
-        <h3 class="text-lg font-semibold">{{ def.Name }}</h3>
+  <Transition name="fade">
+    <div
+      v-if="store.tooltip.display"
+      ref="tooltipRef"
+      class="fixed z-[9999] bg-from/90 py-4 px-5 rounded-md pointer-events-none w-80 text-sm"
+      :style="style"
+    >
+      <div v-if="store.tooltip.item">
+        <h3 class="text-lg font-semibold">{{ store.tooltip.item.Data.Name }}</h3>
         <p
-          v-if="def.Description"
+          v-if="store.tooltip.item.Data.Description"
           class="text-white/50 text-xs mt-1"
-          v-html="def.Description"
+          v-html="store.tooltip.item.Data.Description"
         />
-        <div class="border-t border-white/10 my-3" />
+        <div class="flex items-center gap-2 my-3">
+          <div class="flex-1 border-t border-white/10" />
+          <div class="size-2 border border-white/10 rotate-45" />
+          <div class="flex-1 border-t border-white/10" />
+        </div>
 
-        <!-- Ingredientes -->
+        <!-- Insumos -->
         <template v-if="ingredients.length > 0">
           <div class="grid gap-2">
             <template
               v-for="ing in ingredients"
-              :key="`crafting-${item.key}-${ing.key}`"
+              :key="`crafting-${store.tooltip.item.key}-${ing.key}`"
             >
               <div
                 v-if="ing.def"
@@ -131,50 +136,72 @@ onUnmounted(() => {
               </div>
             </template>
           </div>
-          <div class="border-t border-white/10 my-3" />
+          <div class="flex items-center gap-2 my-3">
+            <div class="flex-1 border-t border-white/10" />
+            <div class="size-2 border border-white/10 rotate-45" />
+            <div class="flex-1 border-t border-white/10" />
+          </div>
         </template>
 
         <!-- Stats -->
         <div class="text-xs space-y-1">
           <div class="flex items-center justify-between gap-2">
+            <span class="text-white/50">Quantidade:</span>
+            <span
+              >x{{
+                new Intl.NumberFormat("pt-BR").format(
+                  store.tooltip.item.Amount || 1,
+                )
+              }}</span
+            >
+          </div>
+          <div
+            v-if="store.tooltip.item.Data.Weight > 0"
+            class="flex items-center justify-between gap-2"
+          >
             <span class="text-white/50">Peso:</span>
             <span>
               {{
                 new Intl.NumberFormat("pt-BR", {
                   minimumFractionDigits: 0,
                   maximumFractionDigits: 3,
-                }).format(def.Weight ?? 0)
+                }).format(
+                  (store.tooltip.item.Amount || 1) * store.tooltip.item.Data.Weight,
+                )
               }}
               Kg
             </span>
           </div>
           <div
-            v-if="def.Economy && def.Economy > 0"
+            v-if="store.tooltip.item.Data.Economy > 0"
             class="flex items-center justify-between gap-2"
           >
             <span class="text-white/50">Economia:</span>
             <span
               >{{ theme.currency
-              }}{{ new Intl.NumberFormat("pt-BR").format(def.Economy) }}</span
+              }}{{
+                new Intl.NumberFormat("pt-BR").format(store.tooltip.item.Data.Economy)
+              }}</span
             >
           </div>
           <div
-            v-if="def.Rarity && rarityNames[def.Rarity]"
+            v-if="store.tooltip.item.Data.Rarity && rarityNames[store.tooltip.item.Data.Rarity]"
             class="flex items-center justify-between gap-2"
           >
             <span class="text-white/50">Raridade:</span>
             <span
               :class="{
-                'text-common': def.Rarity === 'common',
-                'text-rare': def.Rarity === 'rare',
-                'text-epic': def.Rarity === 'epic',
-                'text-legendary': def.Rarity === 'legendary',
+                'text-common': store.tooltip.item.Data.Rarity === 'common',
+                'text-rare': store.tooltip.item.Data.Rarity === 'rare',
+                'text-epic': store.tooltip.item.Data.Rarity === 'epic',
+                'text-legendary': store.tooltip.item.Data.Rarity === 'legendary',
               }"
-              >{{ rarityNames[def.Rarity] }}</span
             >
+              {{ rarityNames[store.tooltip.item.Data.Rarity] }}
+            </span>
           </div>
         </div>
       </div>
-    </Transition>
-  </Teleport>
+    </div>
+  </Transition>
 </template>

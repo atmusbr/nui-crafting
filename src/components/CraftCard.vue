@@ -1,21 +1,22 @@
 <script setup>
-import { ref, computed } from "vue";
-import CraftTooltip from "@components/CraftTooltip.vue";
+import { computed } from "vue";
 import Clock from "@icons/Clock.vue";
 import Lock from "@icons/Lock.vue";
 import Corner from "@icons/Corner.vue";
 import Plus from "@icons/Plus.vue";
 import { formatDuration } from "@utils/format";
 import { theme, getItemName, getItemImage, getItemDef } from "@stores/theme";
+import { useSettingsStore } from "@stores/settings";
 import { useFavorites } from "@composables/useFavorites";
 import vTooltip from "@directives/tooltip";
 import StarFilled from "@icons/StarFilled.vue";
 import StarEmpty from "@icons/StarEmpty.vue";
 
+const settings = useSettingsStore();
 const { isFavorite, toggle: toggleFavorite } = useFavorites();
 
 const onToggleFavorite = (key) => {
-  imageRef.value?.dispatchEvent(new Event("mouseleave"));
+  settings.hideTooltip();
   toggleFavorite(key);
 };
 
@@ -64,18 +65,6 @@ const iconClass = computed(() => {
   }
 });
 
-const tooltipShow = ref(false);
-const tooltipX = ref(0);
-const tooltipY = ref(0);
-const imageRef = ref(null);
-
-const onImageEnter = () => {
-  if (!imageRef.value) return;
-  const rect = imageRef.value.getBoundingClientRect();
-  tooltipX.value = rect.right;
-  tooltipY.value = rect.top;
-  tooltipShow.value = true;
-};
 </script>
 
 <template>
@@ -90,13 +79,13 @@ const onImageEnter = () => {
     <!-- Image + weight -->
     <div class="flex flex-col items-center justify-center gap-1 shrink-0">
       <div
-        ref="imageRef"
         :class="[
           'relative size-16 min-w-16 rounded-lg bg-white/5 ring-1 flex items-center justify-center overflow-hidden transition cursor-pointer',
           imageRingClass,
         ]"
-        @mouseenter="onImageEnter"
-        @mouseleave="tooltipShow = false"
+        @mouseenter="(e) => !locked && settings.showTooltip(e, item)"
+        @mouseleave="settings.hideTooltip()"
+        @mousemove="(e) => settings.updateTooltipPosition(e)"
       >
         <img
           v-if="image"
@@ -167,12 +156,4 @@ const onImageEnter = () => {
       >
     </div>
   </div>
-
-  <CraftTooltip
-    v-if="!locked"
-    :item="item"
-    :show="tooltipShow"
-    :x="tooltipX"
-    :y="tooltipY"
-  />
 </template>

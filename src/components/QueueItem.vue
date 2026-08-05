@@ -4,12 +4,12 @@ import { storeToRefs } from "pinia";
 import { useSettingsStore } from "@stores/settings";
 import { getItemName, getItemImage, getItemDef } from "@stores/theme";
 import ActionButton from "@components/ActionButton.vue";
-import CraftTooltip from "@components/CraftTooltip.vue";
 import Corner from "@icons/Corner.vue";
 import Check from "@icons/Check.vue";
 import Close from "@icons/Close.vue";
 
-const { now } = storeToRefs(useSettingsStore());
+const settings = useSettingsStore();
+const { now } = storeToRefs(settings);
 
 const props = defineProps({
   item: { type: Object, required: true },
@@ -52,16 +52,6 @@ const iconClass = computed(() => {
       return "text-transparent";
   }
 });
-
-const itemForTooltip = computed(() => ({
-  key: props.item.Item,
-  Required: Object.fromEntries(
-    Object.entries(props.item.Required || {}).map(([k, v]) => [
-      k,
-      { Target: v },
-    ]),
-  ),
-}));
 
 const status = computed(() => {
   if (props.item.Ready) return "completed";
@@ -130,18 +120,18 @@ const onMouseLeave = () => {
 };
 
 // Tooltip na imagem
-const tooltipShow = ref(false);
-const tooltipX = ref(0);
-const tooltipY = ref(0);
-const imageRef = ref(null);
-
-const onImageEnter = () => {
-  if (!imageRef.value) return;
-  const rect = imageRef.value.getBoundingClientRect();
-  tooltipX.value = rect.right;
-  tooltipY.value = rect.top;
-  tooltipShow.value = true;
-};
+function onImageEnter(e) {
+  settings.showTooltip(e, {
+    key: props.item.Item,
+    Amount: props.item.Amount,
+    Required: Object.fromEntries(
+      Object.entries(props.item.Required || {}).map(([k, v]) => [
+        k,
+        { Target: v },
+      ]),
+    ),
+  });
+}
 </script>
 
 <template>
@@ -153,13 +143,13 @@ const onImageEnter = () => {
     <div class="flex items-center gap-3 py-2 px-2">
       <!-- Imagem + badge de qtd -->
       <div
-        ref="imageRef"
         :class="[
           'relative size-10 min-w-10 rounded-lg bg-white/5 ring-1 flex items-center justify-center shrink-0 overflow-hidden cursor-pointer',
           imageRingClass,
         ]"
         @mouseenter="onImageEnter"
-        @mouseleave="tooltipShow = false"
+        @mouseleave="settings.hideTooltip()"
+        @mousemove="(e) => settings.updateTooltipPosition(e)"
       >
         <img
           v-if="image"
@@ -229,11 +219,4 @@ const onImageEnter = () => {
       />
     </div>
   </div>
-
-  <CraftTooltip
-    :item="itemForTooltip"
-    :show="tooltipShow"
-    :x="tooltipX"
-    :y="tooltipY"
-  />
 </template>

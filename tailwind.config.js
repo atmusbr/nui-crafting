@@ -62,7 +62,11 @@ export default {
       ringWidth: {
         1: "0.0625rem",
       },
+      borderWidth: {
+        DEFAULT: "0.0625rem",
+      },
     },
   },
+  safelist: ["size-7", "min-w-7", "p-2.5", "font-medium"],
   plugins: [],
 };

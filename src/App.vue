@@ -10,7 +10,9 @@ import { useNuiEvent } from "@composables/useNuiEvent";
 import { useKeyboard } from "@composables/useKeyboard";
 import { useFavorites } from "@composables/useFavorites";
 import Toasts from "@components/Toasts.vue";
-import Scribble from "@icons/Scribble.vue";
+import AdminPanel from "@components/AdminPanel.vue";
+import Tooltip from "@components/Tooltip.vue";
+import Creative from "@icons/Creative.vue";
 
 const { init: initFavorites } = useFavorites();
 
@@ -96,7 +98,7 @@ onMounted(() => {
         class="absolute z-0 top-0 left-0 size-full bg-default pointer-events-none"
       >
         <div class="opacity-50">
-          <Scribble
+          <Creative
             :class="[
               'absolute -top-[25rem] -left-[17.5rem] w-[50rem] h-[50rem] opacity-5',
               theme.grayscale ? 'text-white' : 'text-main',
@@ -110,7 +112,7 @@ onMounted(() => {
                 : 'bg-shadow-circle',
             ]"
           ></div>
-          <Scribble
+          <Creative
             :class="[
               'absolute -top-[29.5rem] -left-[25rem] w-[50rem] h-[50rem]',
               theme.grayscale ? 'text-white opacity-50' : 'text-main',
@@ -124,7 +126,7 @@ onMounted(() => {
                 : 'bg-shadow-circle',
             ]"
           ></div>
-          <Scribble
+          <Creative
             :class="[
               'absolute -bottom-[14.5rem] -right-[12rem] w-[50rem] h-[50rem] opacity-5',
               theme.grayscale ? 'text-white' : 'text-main',
@@ -138,7 +140,7 @@ onMounted(() => {
                 : 'bg-shadow-circle',
             ]"
           ></div>
-          <Scribble
+          <Creative
             :class="[
               'absolute -bottom-[12.5rem] -right-[5.75rem] w-[36rem] h-[35rem]',
               theme.grayscale ? 'text-white opacity-50' : 'text-main',
@@ -174,6 +176,13 @@ onMounted(() => {
         </div>
       </div>
     </Transition>
+
+    <!-- Painel de administração (Estações/Modos/Configurações). Sibling do
+    fluxo do jogador — nunca entra no router-view, cuida da própria
+    visibilidade via AdminOpen/AdminClose e não depende de settings.display. -->
+    <AdminPanel />
+
+    <Tooltip />
 
     <Toasts />
   </div>

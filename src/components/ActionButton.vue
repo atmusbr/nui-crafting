@@ -13,6 +13,9 @@ const props = defineProps({
   tooltip: {},
   disabled: { type: Boolean, default: false },
   outline: { type: Boolean, default: false },
+  // "sm" (padrão, 28px — botão de ação em linha de lista) | "md" (40px —
+  // combina com a altura de SearchInput/Input quando fica ao lado deles).
+  size: { default: "sm" },
 });
 
 let defaultIcon = Eye;
@@ -76,7 +79,7 @@ switch (props.type) {
     :to="to ? { name: to, params: params } : undefined"
     :class="[
       'rounded-md flex items-center justify-center transition-colors disabled:text-white/30 disabled:cursor-not-allowed',
-      'w-7 h-7 min-w-7',
+      size === 'md' ? 'w-10 h-10 min-w-10' : 'w-7 h-7 min-w-7',
       [
         classes,
         outline
