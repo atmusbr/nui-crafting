@@ -201,7 +201,6 @@ if (import.meta.env.DEV && isBrowser()) {
     const durations = [30, 45, 60, 90, 120, 180, 300];
     const items = {};
     picked.forEach((key) => {
-      const blueprint = Math.random() > 0.25;
       const duration = durations[Math.floor(Math.random() * durations.length)];
       const others = keys.filter((k) => k !== key);
       const reqCount = Math.floor(Math.random() * 3);
@@ -211,12 +210,9 @@ if (import.meta.env.DEV && isBrowser()) {
       const Required = {};
       reqKeys.forEach((rk) => {
         const target = Math.floor(Math.random() * 4) + 2;
-        const current = blueprint
-          ? Math.floor(Math.random() * (target + 1))
-          : 0;
-        Required[rk] = { Current: current, Target: target };
+        Required[rk] = { Current: Math.floor(Math.random() * (target + 1)), Target: target };
       });
-      items[key] = { Blueprint: blueprint, Duration: duration, Required };
+      items[key] = { Duration: duration, Required };
     });
     return items;
   };

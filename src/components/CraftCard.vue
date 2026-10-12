@@ -1,7 +1,6 @@
 <script setup>
 import { computed } from "vue";
 import Clock from "@icons/Clock.vue";
-import Lock from "@icons/Lock.vue";
 import Corner from "@icons/Corner.vue";
 import Plus from "@icons/Plus.vue";
 import { formatDuration } from "@utils/format";
@@ -31,9 +30,6 @@ const name = computed(() => getItemName(props.item.key));
 const image = computed(() => getItemImage(props.item.key));
 const duration = computed(() => formatDuration(props.item.Duration));
 const rarity = computed(() => def.value?.Rarity ?? null);
-const locked = computed(() => !props.item.Blueprint);
-
-const canProduce = computed(() => !!props.item.Blueprint);
 
 const imageRingClass = computed(() => {
   switch (rarity.value) {
@@ -71,9 +67,7 @@ const iconClass = computed(() => {
   <div
     :class="[
       'relative flex gap-3 p-3 rounded-xl ring-1 ring-white/5 bg-white/[0.025] overflow-hidden h-full transition',
-      locked
-        ? 'cursor-not-allowed'
-        : 'group/card hover:bg-white/[0.04] cursor-pointer',
+      'group/card hover:bg-white/[0.04] cursor-pointer',
     ]"
   >
     <!-- Image + weight -->
@@ -83,7 +77,7 @@ const iconClass = computed(() => {
           'relative size-16 min-w-16 rounded-lg bg-white/5 ring-1 flex items-center justify-center overflow-hidden transition cursor-pointer',
           imageRingClass,
         ]"
-        @mouseenter="(e) => !locked && settings.showTooltip(e, item)"
+        @mouseenter="(e) => settings.showTooltip(e, item)"
         @mouseleave="settings.hideTooltip()"
         @mousemove="(e) => settings.updateTooltipPosition(e)"
       >
@@ -130,7 +124,6 @@ const iconClass = computed(() => {
           <StarEmpty v-else class="size-3.5" />
         </button>
         <button
-          :disabled="!canProduce"
           :class="[
             'flex-1 flex items-center justify-center gap-1.5 rounded-md py-1.5 px-3 text-xs font-medium transition-colors cursor-pointer',
             theme.grayscale
@@ -145,15 +138,5 @@ const iconClass = computed(() => {
       </div>
     </div>
 
-    <!-- Lock overlay -->
-    <div
-      v-if="locked"
-      class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/60 bg-from/60 backdrop-blur-[1px]"
-    >
-      <Lock class="size-8" />
-      <p class="text-xs text-center font-medium"
-        >Você ainda não domina esta receita</p
-      >
-    </div>
   </div>
 </template>

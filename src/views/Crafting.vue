@@ -16,26 +16,16 @@ import QueueItem from "@components/QueueItem.vue";
 import FabricarDialog from "@components/FabricarDialog.vue";
 import Dialog from "@components/Dialog.vue";
 import Container from "@components/Container.vue";
-import Dropdown from "@components/Dropdown.vue";
 import Empty from "@components/Empty.vue";
 import Factory from "@icons/Factory.vue";
 import Close from "@icons/Close.vue";
 import Search from "@/icons/Search.vue";
-import ChevronDown from "@icons/ChevronDown.vue";
 import { theme } from "@stores/theme";
 import PageTitle from "@/components/PageTitle.vue";
 import Card from "@/components/Card.vue";
 
 const search = ref("");
-const blueprintFilter = ref("unlocked");
 const selectedItem = ref(null);
-
-const FILTER_OPTIONS = [
-  { Value: "favorites", Label: "Favoritos" },
-  { Value: "unlocked", Label: "Aprendidos" },
-  { Value: "locked", Label: "Não Aprendidos" },
-  { Value: "all", Label: "Todos" },
-];
 
 const itemList = computed(() =>
   Object.entries(settings.items || {}).map(([key, val]) => ({ key, ...val })),
@@ -44,10 +34,6 @@ const itemList = computed(() =>
 const filteredItems = computed(() => {
   const q = search.value.trim().toLowerCase();
   return itemList.value.filter((i) => {
-    if (blueprintFilter.value === "unlocked" && !i.Blueprint) return false;
-    if (blueprintFilter.value === "locked" && i.Blueprint) return false;
-    if (blueprintFilter.value === "favorites" && !isFavorite(i.key))
-      return false;
     if (!q) return true;
     return (
       formatKey(i.key).toLowerCase().includes(q) ||
@@ -66,7 +52,7 @@ const pages = computed(() => {
   return chunks.length ? chunks : [[]];
 });
 
-watch([search, blueprintFilter], () => {
+watch(search, () => {
   swiperRef.value?.slideTo(0, 0);
 });
 
@@ -122,56 +108,6 @@ const confirmCancel = () => {
               placeholder="Pesquisar..."
               v-model="search"
             />
-          </div>
-          <div class="w-44 shrink-0">
-            <Dropdown>
-              <template #trigger="{ isOpen }">
-                <Container
-                  :class="[
-                    'flex items-center transition py-2 px-4',
-                    isOpen
-                      ? theme.grayscale
-                        ? '!ring-white'
-                        : '!ring-main'
-                      : '',
-                  ]"
-                >
-                  <p class="flex-1 truncate">{{
-                    FILTER_OPTIONS.find((o) => o.Value === blueprintFilter)
-                      ?.Label
-                  }}</p>
-                  <ChevronDown class="text-white/50 size-4 min-w-4" />
-                </Container>
-              </template>
-              <template #content="{ close }">
-                <div
-                  class="bg-from ring-1 p-2 ring-white/5 after:absolute after:top-0 after:left-0 after:w-full after:h-full after:bg-white/[0.025] after:z-0 space-y-0.5 rounded-lg mt-1"
-                >
-                  <button
-                    v-for="opt in FILTER_OPTIONS"
-                    :key="opt.Value"
-                    :class="[
-                      'relative z-10 w-full text-left rounded py-1.5 px-3 cursor-pointer ring-1 transition text-sm',
-                      blueprintFilter === opt.Value
-                        ? theme.grayscale
-                          ? 'bg-white text-from ring-white'
-                          : 'bg-main text-mainText ring-main'
-                        : theme.grayscale
-                          ? 'text-white/50 ring-transparent hover:bg-white/10 hover:ring-white/50 hover:text-white'
-                          : 'text-white/50 ring-transparent hover:bg-main/10 hover:ring-main/50 hover:text-white',
-                    ]"
-                    @click="
-                      () => {
-                        blueprintFilter = opt.Value;
-                        close();
-                      }
-                    "
-                  >
-                    {{ opt.Label }}
-                  </button>
-                </div>
-              </template>
-            </Dropdown>
           </div>
         </div>
 
