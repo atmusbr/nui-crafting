@@ -51,16 +51,8 @@ async function save() {
       Slots: slots,
       RefoundPercentage: refound,
     });
-    if (!response?.Success) {
-      notify({
-        type: "vermelho",
-        title: "Atenção",
-        text: response?.Message || "Não foi possível salvar as configurações.",
-      });
-      return;
-    }
-    admin.settings = response.Settings || { Slots: slots, RefoundPercentage: refound };
-    notify({ type: "verde", title: "Tudo certo", text: response.Message });
+    if (!response) return;
+    admin.settings = response || { Slots: slots, RefoundPercentage: refound };
     emit("close");
   } finally {
     saving.value = false;

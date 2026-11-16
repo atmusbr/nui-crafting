@@ -152,13 +152,9 @@ async function save() {
   saving.value = true;
   try {
     const response = await fetchNui("SaveMode", JSON.parse(JSON.stringify(form)));
-    if (!response?.Success) {
-      notify({ type: "vermelho", title: "Atenção", text: response?.Message || "Não foi possível salvar." });
-      return;
-    }
-    upsertMode(response.Mode);
-    setForm(response.Mode);
-    notify({ type: "verde", title: "Tudo certo", text: response.Message });
+    if (!response) return;
+    upsertMode(response);
+    setForm(response);
   } finally {
     saving.value = false;
   }
@@ -169,14 +165,7 @@ async function removeMode() {
   deleting.value = true;
   try {
     const response = await fetchNui("DeleteMode", { Name: form.Name });
-    if (!response?.Success) {
-      notify({
-        type: "vermelho",
-        title: "Atenção",
-        text: response?.Message || "Não foi possível excluir o Modo.",
-      });
-      return;
-    }
+    if (!response) return;
     removeModeLocal(form.Name);
     showDelete.value = false;
     cancel();

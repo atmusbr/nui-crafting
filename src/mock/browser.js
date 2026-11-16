@@ -5,6 +5,18 @@
 import isBrowser from "@utils/isBrowser";
 
 if (import.meta.env.DEV && isBrowser()) {
+
+  const notifyResult = (success, message, result = success) => {
+    if (message) {
+      window.postMessage({
+        Action: "Notify",
+        Payload: { Title: success ? "Sucesso" : "Atenção", Message: message, Type: success ? "verde" : "amarelo" },
+      }, "*");
+    }
+
+    return result;
+  };
+
   const THEME_URL = "https://cdn.atmus.dev.br/theme.json";
   const BACKGROUND_URL = "https://cdn.atmus.dev.br/background-blur.jpg";
   const FAVICON_URL = "https://cdn.atmus.dev.br/favicon.png";
@@ -305,9 +317,9 @@ if (import.meta.env.DEV && isBrowser()) {
     SaveStation: (body) => {
       const current = body.Id ? stations.find((s) => s.Id === body.Id) : null;
       if (!body.Coords || body.Coords.x == null)
-        return { Success: false, Message: "Selecione a localização da estação no mapa." };
+        return notifyResult(false, "Selecione a localização da estação no mapa.");
       if (!body.ModeName || !modes.some((m) => m.Name === body.ModeName))
-        return { Success: false, Message: "Selecione um Modo válido." };
+        return notifyResult(false, "Selecione um Modo válido.");
 
       const saved = {
         Id: current ? current.Id : nextStationId++,
@@ -321,11 +333,7 @@ if (import.meta.env.DEV && isBrowser()) {
       else stations.push(saved);
       stations.sort((a, b) => a.Id - b.Id);
 
-      return {
-        Success: true,
-        Message: current ? "Estação atualizada." : "Estação criada.",
-        Station: clone(saved),
-      };
+      return notifyResult(true, current ? "Estação atualizada." : "Estação criada.", clone(saved));
     },
 
     DeleteStation: ({ Id }) => {
@@ -335,9 +343,9 @@ if (import.meta.env.DEV && isBrowser()) {
 
     SaveMode: (body) => {
       const name = (body.Name || "").trim();
-      if (!name) return { Success: false, Message: "Informe um nome para o Modo." };
+      if (!name) return notifyResult(false, "Informe um nome para o Modo.");
       const current = modes.find((m) => m.Name === name);
-      if (body.Id && !current) return { Success: false, Message: "Modo não encontrado." };
+      if (body.Id && !current) return notifyResult(false, "Modo não encontrado.");
 
       const saved = {
         Id: current ? current.Id : nextModeId++,
@@ -362,23 +370,16 @@ if (import.meta.env.DEV && isBrowser()) {
       else modes.push(saved);
       modes.sort((a, b) => a.Name.localeCompare(b.Name));
 
-      return {
-        Success: true,
-        Message: current ? "Modo atualizado." : "Modo criado.",
-        Mode: clone(saved),
-      };
+      return notifyResult(true, current ? "Modo atualizado." : "Modo criado.", clone(saved));
     },
 
     DeleteMode: ({ Name }) => {
       if (!modes.some((m) => m.Name === Name))
-        return { Success: false, Message: "Modo não encontrado." };
+        return notifyResult(false, "Modo não encontrado.");
       if (stations.some((s) => s.ModeName === Name))
-        return {
-          Success: false,
-          Message: "Existem estações usando esse Modo. Reatribua-as antes de excluir.",
-        };
+        return notifyResult(false, "Existem estações usando esse Modo. Reatribua-as antes de excluir.");
       modes = modes.filter((m) => m.Name !== Name);
-      return { Success: true };
+      return true;
     },
 
     PlayerName: ({ Passport }) => {
@@ -409,12 +410,12 @@ if (import.meta.env.DEV && isBrowser()) {
       const slots = Number(body.Slots);
       const refound = Number(body.RefoundPercentage);
       if (!slots || slots < 1)
-        return { Success: false, Message: "Informe um número de slots válido." };
+        return notifyResult(false, "Informe um número de slots válido.");
       if (Number.isNaN(refound) || refound < 0 || refound > 100)
-        return { Success: false, Message: "Informe uma porcentagem de reembolso entre 0 e 100." };
+        return notifyResult(false, "Informe uma porcentagem de reembolso entre 0 e 100.");
       settings.Slots = slots;
       settings.RefoundPercentage = refound;
-      return { Success: true, Message: "Configurações salvas.", Settings: clone(settings) };
+      return notifyResult(true, "Configurações salvas.", clone(settings));
     },
   };
 

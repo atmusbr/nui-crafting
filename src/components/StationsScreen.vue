@@ -102,13 +102,9 @@ async function save() {
   saving.value = true;
   try {
     const response = await fetchNui("SaveStation", JSON.parse(JSON.stringify(form)));
-    if (!response?.Success) {
-      notify({ type: "vermelho", title: "Atenção", text: response?.Message || "Não foi possível salvar." });
-      return;
-    }
-    upsertStation(response.Station);
-    setForm(response.Station);
-    notify({ type: "verde", title: "Tudo certo", text: response.Message });
+    if (!response) return;
+    upsertStation(response);
+    setForm(response);
   } finally {
     saving.value = false;
   }
